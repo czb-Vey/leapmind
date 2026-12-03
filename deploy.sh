@@ -34,6 +34,10 @@ die()  { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 remote() { ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=15 "$HOST" "$@"; }
 upload() { scp -i "$KEY" -o BatchMode=yes "$1" "$HOST:$2"; }
 
+# 维护模式：部署期间全站显示"系统正在更新中"，部署完成即恢复
+maint_on()  { remote "mkdir -p $REMOTE_DIR/deploy-flag && touch $REMOTE_DIR/deploy-flag/.deploying" >/dev/null 2>&1 || true; }
+maint_off() { remote "rm -f $REMOTE_DIR/deploy-flag/.deploying" >/dev/null 2>&1 || true; }
+
 require_file() { [ -f "$1" ] || die "找不到文件：$1"; }
 
 check() {
@@ -61,6 +65,7 @@ deploy_frontend() {
   rm -rf "$tmp"
 
   log "服务器上切换 dist 并重启 nginx（先备份旧版本）"
+  maint_on; trap maint_off EXIT
   remote "set -e
     cd $REMOTE_DIR
     rm -rf /tmp/dist-old && mkdir -p /tmp/dist-old
@@ -84,6 +89,7 @@ deploy_java() {
   ok "构建产物：$jar"
 
   log "上传 jar（先备份旧的）"
+  maint_on; trap maint_off EXIT
   remote "cp $REMOTE_DIR/java/leapmind-tts.jar /opt/leapmind-backups/leapmind-tts-$STAMP.jar 2>/dev/null || (mkdir -p /opt/leapmind-backups && cp $REMOTE_DIR/java/leapmind-tts.jar /opt/leapmind-backups/leapmind-tts-$STAMP.jar)"
   upload "$jar" "$REMOTE_DIR/java/leapmind-tts.jar"
 
@@ -109,6 +115,7 @@ deploy_python() {
   rm -rf "$tmp"
 
   log "服务器上覆盖源码并重启 python（先备份旧版本）"
+  maint_on; trap maint_off EXIT
   remote "set -e
     cd $REMOTE_DIR
     rm -rf /tmp/py-src-old && mkdir -p /tmp/py-src-old
@@ -140,5 +147,6 @@ case "$TARGET" in
   *)        die "未知参数：$TARGET（可用：frontend | java | python | all | check）" ;;
 esac
 
+maint_off
 check
 ok "部署完成"

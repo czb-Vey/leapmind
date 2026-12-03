@@ -55,6 +55,13 @@ jobs:
           ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'echo SSH_OK'
 
+      - name: Maintenance mode ON
+        shell: bash
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            'mkdir -p /opt/leapmind/deploy-flag && touch /opt/leapmind/deploy-flag/.deploying'
+          echo "已开启维护模式（站点显示：系统正在更新中）"
+
       # ── 前端 ──────────────────────────────────────────
       - name: Setup Node
         if: steps.changes.outputs.frontend == 'true'
@@ -157,6 +164,14 @@ jobs:
           done
 
       # ── 收尾 ─────────────────────────────────────────
+      - name: Maintenance mode OFF
+        if: always()
+        shell: bash
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            'rm -f /opt/leapmind/deploy-flag/.deploying' || true
+          echo "已关闭维护模式"
+
       - name: Health check
         shell: bash
         run: |
