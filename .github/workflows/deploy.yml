@@ -1,0 +1,170 @@
+name: Deploy production
+
+# 推送到 integration/full 后，自动构建并部署到阿里云服务器
+# 需要仓库 Secrets：SSH_PRIVATE_KEY / SSH_HOST / SSH_USER
+on:
+  push:
+    branches: [integration/full]
+    paths:
+      - 'aitutor-frontend/**'
+      - 'aitutor-backend-java/**'
+      - 'aitutor-backend-python/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed modules
+        id: changes
+        shell: bash
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE="$(git rev-parse HEAD^ 2>/dev/null || echo '')"
+          fi
+          if [ -z "$BASE" ]; then
+            FILES="aitutor-frontend/ aitutor-backend-java/ aitutor-backend-python/"
+          else
+            FILES="$(git diff --name-only "$BASE" HEAD || true)"
+          fi
+          echo "变更文件："
+          echo "$FILES" | head -50
+          if echo "$FILES" | grep -q '^aitutor-frontend/'; then echo "frontend=true" >> "$GITHUB_OUTPUT"; else echo "frontend=false" >> "$GITHUB_OUTPUT"; fi
+          if echo "$FILES" | grep -q '^aitutor-backend-java/'; then echo "java=true" >> "$GITHUB_OUTPUT"; else echo "java=false" >> "$GITHUB_OUTPUT"; fi
+          if echo "$FILES" | grep -q '^aitutor-backend-python/'; then echo "python=true" >> "$GITHUB_OUTPUT"; else echo "python=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Setup SSH
+        shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'echo SSH_OK'
+
+      # ── 前端 ──────────────────────────────────────────
+      - name: Setup Node
+        if: steps.changes.outputs.frontend == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: aitutor-frontend/package-lock.json
+
+      - name: Build & deploy frontend
+        if: steps.changes.outputs.frontend == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd aitutor-frontend
+          npm ci --no-audit --no-fund
+          npm run build
+          tar czf /tmp/dist.tgz -C dist .
+          scp -i ~/.ssh/deploy_key /tmp/dist.tgz "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/tmp/leapmind-dist.tgz"
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" '
+            set -e
+            cd /opt/leapmind
+            rm -rf /tmp/dist-old && mkdir -p /tmp/dist-old
+            cp -a dist/. /tmp/dist-old/ 2>/dev/null || true
+            rm -rf dist.new && mkdir -p dist.new
+            tar xzf /tmp/leapmind-dist.tgz -C dist.new
+            rm -rf dist && mv dist.new dist && chmod -R 755 dist
+            rm -f /tmp/leapmind-dist.tgz
+            docker restart leapmind-nginx >/dev/null
+            mkdir -p /opt/leapmind-backups
+            mv /tmp/dist-old /opt/leapmind-backups/dist-$(date +%Y%m%d-%H%M%S)
+          '
+
+      # ── Java ─────────────────────────────────────────
+      - name: Setup Java
+        if: steps.changes.outputs.java == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build & deploy java
+        if: steps.changes.outputs.java == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd aitutor-backend-java
+          mvn -B -DskipTests package
+          JAR=$(ls -t target/*.jar | grep -v sources | head -1)
+          test -f "$JAR"
+          echo "构建产物：$JAR"
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" '
+            mkdir -p /opt/leapmind-backups
+            cp /opt/leapmind/java/leapmind-tts.jar /opt/leapmind-backups/leapmind-tts-$(date +%Y%m%d-%H%M%S).jar
+          '
+          scp -i ~/.ssh/deploy_key "$JAR" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/leapmind/java/leapmind-tts.jar"
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'docker restart leapmind-java >/dev/null'
+
+          echo "等待 Java 就绪…"
+          for i in $(seq 1 48); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 \
+              -X POST "http://${{ secrets.SSH_HOST }}:8899/api/auth/dev-login" \
+              -H 'Content-Type: application/json' -d '{}' || true)
+            if [ "$code" = "200" ]; then echo "Java 就绪（$((i*5))s）"; exit 0; fi
+            if [ "$i" = "48" ]; then echo "Java 启动超时"; exit 1; fi
+            sleep 5
+          done
+
+      # ── Python ───────────────────────────────────────
+      - name: Deploy python
+        if: steps.changes.outputs.python == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar czf /tmp/pysrc.tgz -C aitutor-backend-python/src .
+          scp -i ~/.ssh/deploy_key /tmp/pysrc.tgz "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/tmp/leapmind-python-src.tgz"
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" '
+            set -e
+            cd /opt/leapmind
+            rm -rf /tmp/py-src-old && mkdir -p /tmp/py-src-old
+            cp -a python-src/src/. /tmp/py-src-old/ 2>/dev/null || true
+            rm -rf python-src/src.new && mkdir -p python-src/src.new
+            tar xzf /tmp/leapmind-python-src.tgz -C python-src/src.new
+            rm -rf python-src/src && mv python-src/src.new python-src/src
+            rm -f /tmp/leapmind-python-src.tgz
+            docker restart leapmind-python >/dev/null
+            mkdir -p /opt/leapmind-backups
+            mv /tmp/py-src-old /opt/leapmind-backups/py-src-$(date +%Y%m%d-%H%M%S)
+          '
+
+          echo "等待 Python 就绪…"
+          for i in $(seq 1 36); do
+            if ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+               'docker exec leapmind-nginx wget -qO- http://python:8000/docs >/dev/null 2>&1'; then
+              echo "Python 就绪（$((i*5))s）"; exit 0
+            fi
+            if [ "$i" = "36" ]; then echo "Python 启动超时"; exit 1; fi
+            sleep 5
+          done
+
+      # ── 收尾 ─────────────────────────────────────────
+      - name: Health check
+        shell: bash
+        run: |
+          set -e
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://${{ secrets.SSH_HOST }}:8899/" || true)
+            echo "第 $i 次：HTTP $code"
+            if [ "$code" = "200" ]; then echo "健康检查通过"; exit 0; fi
+            sleep 5
+          done
+          echo "健康检查失败"; exit 1
