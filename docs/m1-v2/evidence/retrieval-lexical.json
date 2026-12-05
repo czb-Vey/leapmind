@@ -1,0 +1,143 @@
+{
+  "labelOrigin": "Engineer-defined relevance labels; not independent human evaluation",
+  "dataset": "Repository SQL seeds V10/V11/V14; not production data",
+  "count": 75,
+  "indexVersion": "192bb26fb2a3e8ec9d5a8f6ad5ba29427477038c9c7959a398cb1905a7475e8c",
+  "queryCount": 10,
+  "hitAt5": 1.0,
+  "results": [
+    {
+      "query": "计算 sin(x)/x 在零点的极限",
+      "subject": "数学",
+      "expected": "seed:V14:M1-BANK-20260809-MATH-01",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-MATH-01",
+        "seed:V10:2",
+        "seed:V14:M1-BANK-20260809-MATH-02",
+        "seed:V14:M1-BANK-20260809-MATH-03",
+        "seed:V14:M1-BANK-20260809-MATH-07"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.985
+    },
+    {
+      "query": "乘积函数求导法则",
+      "subject": "数学",
+      "expected": "seed:V14:M1-BANK-20260809-MATH-02",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-MATH-02",
+        "seed:V14:M1-BANK-20260809-MATH-07",
+        "seed:V14:M1-BANK-20260809-MATH-08",
+        "seed:V14:M1-BANK-20260809-MATH-10",
+        "seed:V10:1"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.249
+    },
+    {
+      "query": "不定积分与原函数",
+      "subject": "数学",
+      "expected": "seed:V14:M1-BANK-20260809-MATH-03",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-MATH-08",
+        "seed:V14:M1-BANK-20260809-MATH-03",
+        "seed:V10:3",
+        "seed:V14:M1-BANK-20260809-MATH-02",
+        "seed:V14:M1-BANK-20260809-MATH-07"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.287
+    },
+    {
+      "query": "HTTP 资源未找到状态码",
+      "subject": "计算机",
+      "expected": "seed:V14:M1-BANK-20260809-COMPUTER-07",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-COMPUTER-07",
+        "seed:V14:M1-BANK-20260809-COMPUTER-04"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.276
+    },
+    {
+      "query": "数据库事务 ACID 原子性一致性",
+      "subject": "计算机",
+      "expected": "seed:V14:M1-BANK-20260809-COMPUTER-08",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-COMPUTER-08",
+        "seed:V14:M1-BANK-20260809-COMPUTER-03",
+        "seed:V10:7"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.197
+    },
+    {
+      "query": "Git 创建并切换分支",
+      "subject": "计算机",
+      "expected": "seed:V14:M1-BANK-20260809-COMPUTER-11",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-COMPUTER-11"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.189
+    },
+    {
+      "query": "牛顿第二定律与加速度",
+      "subject": "物理",
+      "expected": "seed:V14:M1-BANK-20260809-PHYSICS-01",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-PHYSICS-01",
+        "seed:V14:M1-BANK-20260809-PHYSICS-10",
+        "seed:V14:M1-BANK-20260809-PHYSICS-07",
+        "seed:V14:M1-BANK-20260809-PHYSICS-02"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.163
+    },
+    {
+      "query": "动能公式与质点速度",
+      "subject": "物理",
+      "expected": "seed:V14:M1-BANK-20260809-PHYSICS-02",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-PHYSICS-02",
+        "seed:V14:M1-BANK-20260809-PHYSICS-01",
+        "seed:V14:M1-BANK-20260809-PHYSICS-07",
+        "seed:V14:M1-BANK-20260809-PHYSICS-08"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.168
+    },
+    {
+      "query": "中性溶液的 pH",
+      "subject": "化学",
+      "expected": "seed:V14:M1-BANK-20260809-CHEMISTRY-03",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-03",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-08"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.159
+    },
+    {
+      "query": "催化剂与活化能",
+      "subject": "化学",
+      "expected": "seed:V14:M1-BANK-20260809-CHEMISTRY-05",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-05",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-09"
+      ],
+      "hit": true,
+      "mode": "LEXICAL_FALLBACK",
+      "elapsedMs": 0.153
+    }
+  ]
+}

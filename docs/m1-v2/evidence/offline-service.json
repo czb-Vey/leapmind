@@ -1,0 +1,5 @@
+{
+  "first": "LOCAL_BANK_FALLBACK",
+  "afterAnswer": "AI_SERVICE_UNAVAILABLE",
+  "historyNotRepeated": true
+}

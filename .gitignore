@@ -36,3 +36,5 @@ __pycache__/
 
 # 大体积接口快照目录（156MB 前端项目副本），不入库
 接口文档/
+
+/aitutor-backend-python/.m1-index/

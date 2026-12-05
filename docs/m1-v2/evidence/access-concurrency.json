@@ -1,0 +1,13 @@
+{
+  "concurrentSubmits": 4,
+  "answerRecords": 1,
+  "eventCounts": {
+    "answer_question": "1",
+    "finish_practice": "1",
+    "wrong_question_changed": "1"
+  },
+  "privateDetailHttp": 400,
+  "privateSubmitHttp": 400,
+  "privateInBank": false,
+  "fixture": "Private copy of a public seed, for access tests only"
+}

@@ -19,7 +19,7 @@ public interface QuestionMapper {
     @Select("<script>" +
             "SELECT id, content AS content_json, correct_answer AS answer_json, subject, question_type AS type " +
             "FROM practice_questions " +
-            "WHERE status = 'ENABLED' " +
+            "WHERE status = 'ENABLED' AND owner_user_id IS NULL " +
             "<if test='subject != null and subject != \"\"'>" +
             "AND subject = #{subject} " +
             "</if>" +
@@ -36,7 +36,7 @@ public interface QuestionMapper {
     @Select("<script>" +
             "SELECT id, content AS content_json, correct_answer AS answer_json, subject, question_type AS type " +
             "FROM practice_questions " +
-            "WHERE status = 'ENABLED' " +
+            "WHERE status = 'ENABLED' AND owner_user_id IS NULL " +
             "<if test='subject != null and subject != \"\"'>" +
             "AND subject = #{subject} " +
             "</if>" +

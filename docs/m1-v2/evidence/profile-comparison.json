@@ -1,0 +1,14 @@
+{
+  "strong": {
+    "mastery": 0.9167,
+    "difficulty": "HARD",
+    "reasonCode": "PROFILE",
+    "degraded": false
+  },
+  "weak": {
+    "mastery": 0,
+    "difficulty": "BASIC",
+    "reasonCode": "PROFILE",
+    "degraded": false
+  }
+}

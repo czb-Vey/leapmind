@@ -145,12 +145,23 @@ public class PracticeServiceImpl implements PracticeService {
     }
 
     @Override
-    public Map<String, Object> getQuestionDetail(Long questionId) {
+    public Map<String, Object> getQuestionDetail(Long questionId, Long userId) {
         PracticeQuestion question = questionMapper.selectById(questionId);
         if (question == null) {
             throw new IllegalArgumentException("题目不存在");
         }
-        return toQuestionMap(question, true);
+        if (question.getOwnerUserId() == null) {
+            return toQuestionMap(question, true);
+        }
+        if (!question.getOwnerUserId().equals(userId) || !hasMistakeForQuestion(userId, questionId)) {
+            throw new IllegalArgumentException("题目不存在");
+        }
+        return toQuestionMap(question, false);
+    }
+
+    private boolean hasMistakeForQuestion(Long userId, Long questionId) {
+        return mistakeMapper.selectCount(new QueryWrapper<PracticeMistake>()
+                .eq("user_id", userId).eq("question_id", questionId)) > 0;
     }
 
     @Override
@@ -166,7 +177,7 @@ public class PracticeServiceImpl implements PracticeService {
     @Transactional
     public Map<String, Object> updateQuestion(Long questionId, PracticeController.QuestionRequest request) {
         PracticeQuestion existing = questionMapper.selectById(questionId);
-        if (existing == null) {
+        if (existing == null || existing.getOwnerUserId() != null) {
             throw new IllegalArgumentException("题目不存在");
         }
         PracticeQuestion update = fromQuestionRequest(existing, request);
@@ -178,6 +189,9 @@ public class PracticeServiceImpl implements PracticeService {
     @Override
     public void deleteQuestion(Long questionId) {
         PracticeQuestion existing = questionMapper.selectById(questionId);
+        if (existing != null && existing.getOwnerUserId() != null) {
+            throw new IllegalArgumentException("私有练习题不能通过公共题库修改");
+        }
         if (existing == null) {
             return;
         }
@@ -273,12 +287,8 @@ public class PracticeServiceImpl implements PracticeService {
             }
         }
 
-        if (question == null) {
-            question = questionMapper.selectOne(new QueryWrapper<PracticeQuestion>()
-                    .eq("status", STATUS_ENABLED)
-                    .orderByAsc("id")
-                    .last("LIMIT 1"));
-        }
+        // Empty scopes stay empty; never cross subject/knowledge boundaries.
+        if (question != null && question.getOwnerUserId() != null && !question.getOwnerUserId().equals(userId)) question = null;
 
         Map<String, Object> result = new HashMap<>();
         result.put("question", toQuestionMap(question, false));
@@ -290,6 +300,16 @@ public class PracticeServiceImpl implements PracticeService {
     @Override
     @Transactional
     public Map<String, Object> submitAnswer(Long userId, PracticeController.SubmitAnswerRequest request) {
+        return submitInternal(userId, request, false);
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> submitAdaptiveAnswer(Long userId, PracticeController.SubmitAnswerRequest request) {
+        return submitInternal(userId, request, true);
+    }
+
+    private Map<String, Object> submitInternal(Long userId, PracticeController.SubmitAnswerRequest request, boolean adaptive) {
         if (request.getQuestionId() == null) {
             throw new IllegalArgumentException("questionId 不能为空");
         }
@@ -297,6 +317,11 @@ public class PracticeServiceImpl implements PracticeService {
             throw new IllegalArgumentException("请先填写或选择答案");
         }
         PracticeQuestion question = questionMapper.selectById(request.getQuestionId());
+        if (question != null && question.getOwnerUserId() != null
+                && (!userId.equals(question.getOwnerUserId()) || (!adaptive && !(MODE_MISTAKE_REDO.equals(normalizeMode(request.getMode()))
+                    && hasMistakeForQuestion(userId, question.getId()))))) {
+            throw new IllegalArgumentException("题目不属于当前练习");
+        }
         if (question == null || !STATUS_ENABLED.equalsIgnoreCase(nvl(question.getStatus(), STATUS_ENABLED))) {
             throw new IllegalArgumentException("题目不存在或已停用");
         }
@@ -465,7 +490,7 @@ public class PracticeServiceImpl implements PracticeService {
                 .map(PracticeMistake::getQuestionId)
                 .distinct()
                 .map(questionMapper::selectById)
-                .filter(Objects::nonNull)
+                .filter(q -> q != null && (q.getOwnerUserId() == null || userId.equals(q.getOwnerUserId())))
                 .map(question -> toQuestionMap(question, false))
                 .collect(Collectors.toList());
 
@@ -846,6 +871,7 @@ public class PracticeServiceImpl implements PracticeService {
 
     private List<Object> distinctColumn(String column, boolean enabledOnly) {
         QueryWrapper<PracticeQuestion> wrapper = new QueryWrapper<PracticeQuestion>()
+                .isNull("owner_user_id")
                 .select("DISTINCT " + column)
                 .isNotNull(column)
                 .ne(column, "")
@@ -860,6 +886,7 @@ public class PracticeServiceImpl implements PracticeService {
 
     private Map<String, List<String>> knowledgePointsBySubject(boolean enabledOnly) {
         QueryWrapper<PracticeQuestion> wrapper = new QueryWrapper<PracticeQuestion>()
+                .isNull("owner_user_id")
                 .select("subject", "knowledge_point")
                 .isNotNull("subject")
                 .ne("subject", "")
@@ -941,6 +968,7 @@ public class PracticeServiceImpl implements PracticeService {
     }
 
     private void applyQuestionFilters(QueryWrapper<PracticeQuestion> wrapper, String subject, String gradeLevel, String track, String chapter, String knowledgePoint, String questionType, String difficulty, String lessonId, boolean onlyEnabled) {
+        wrapper.isNull("owner_user_id");
         if (onlyEnabled) {
             wrapper.eq("status", STATUS_ENABLED);
         }
@@ -1353,7 +1381,7 @@ public class PracticeServiceImpl implements PracticeService {
         if (StringUtils.hasText(question.getOptionC())) options.put("C", question.getOptionC());
         if (StringUtils.hasText(question.getOptionD())) options.put("D", question.getOptionD());
         map.put("options", options);
-        map.put("analysis", question.getAnalysis());
+        if (includeAnswer) map.put("analysis", question.getAnalysis());
         map.put("chapter", question.getChapter());
         map.put("knowledgePoint", question.getKnowledgePoint());
         map.put("difficulty", question.getDifficulty());

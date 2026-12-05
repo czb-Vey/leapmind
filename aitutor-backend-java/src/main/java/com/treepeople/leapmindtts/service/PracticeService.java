@@ -9,7 +9,7 @@ import java.util.Map;
 public interface PracticeService {
     Map<String, Object> getFilters();
     Map<String, Object> listQuestions(Map<String, Object> params);
-    Map<String, Object> getQuestionDetail(Long questionId);
+    Map<String, Object> getQuestionDetail(Long questionId, Long userId);
     Map<String, Object> createQuestion(PracticeController.QuestionRequest request);
     Map<String, Object> updateQuestion(Long questionId, PracticeController.QuestionRequest request);
     void deleteQuestion(Long questionId);
@@ -17,6 +17,7 @@ public interface PracticeService {
     Map<String, Object> getNextQuestion(Long userId, String mode, String track, String chapter, String knowledgePoint);
     Map<String, Object> getNextQuestion(Long userId, String mode, String subject, String gradeLevel, String track, String chapter, String knowledgePoint, String questionType, String difficulty, String lessonId);
     Map<String, Object> submitAnswer(Long userId, PracticeController.SubmitAnswerRequest request);
+    Map<String, Object> submitAdaptiveAnswer(Long userId, PracticeController.SubmitAnswerRequest request);
     List<Map<String, Object>> getRecords(Long userId, String range, String chapter, String knowledgePoint, Boolean wrongOnly);
     List<Map<String, Object>> getMistakes(Long userId, String status, String chapter, String knowledgePoint);
     Map<String, Object> setMistakeFocus(Long userId, Long mistakeId, Boolean focused);

@@ -76,8 +76,8 @@ public class PracticeController {
     }
 
     @GetMapping("/questions/{questionId}")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> questionDetail(@PathVariable Long questionId) {
-        return ResponseEntity.ok(ApiResponse.success(practiceService.getQuestionDetail(questionId), "获取题目详情成功"));
+    public ResponseEntity<ApiResponse<Map<String, Object>>> questionDetail(@PathVariable Long questionId, HttpServletRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(practiceService.getQuestionDetail(questionId, currentUserId(request)), "获取题目详情成功"));
     }
 
     @PostMapping("/questions")
@@ -153,8 +153,7 @@ public class PracticeController {
         body.setSessionId(requireSessionId(body.getSessionId()));
         Long userId = currentUserId(request);
         Map<String, Object> result = practiceService.submitAnswer(userId, body);
-        recordWeakPointBestEffort(userId, result);
-        recordAnswerEventBestEffort(userId, body, result, request);
+        recordSubmission(userId, body, result, request);
         return ResponseEntity.ok(ApiResponse.success(result, "提交答案成功"));
     }
 
@@ -330,6 +329,12 @@ public class PracticeController {
             return id;
         }
         throw new IllegalStateException("未获取到登录用户");
+    }
+
+    /** Shared post-submission bridge; adaptive grading uses the same M3/M6 producers. */
+    public void recordSubmission(Long userId, SubmitAnswerRequest body, Map<String, Object> result, HttpServletRequest request) {
+        recordWeakPointBestEffort(userId, result);
+        recordAnswerEventBestEffort(userId, body, result, request);
     }
 
     @SuppressWarnings("unchecked")

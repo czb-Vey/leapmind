@@ -15,6 +15,8 @@ public final class StrictProfileEngineJsonCodec {
     private final ObjectMapper mapper;
     public StrictProfileEngineJsonCodec() {
         mapper = new ObjectMapper().findAndRegisterModules()
+                .setSerializationInclusion(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                 .enable(MapperFeature.BLOCK_UNSAFE_POLYMORPHIC_BASE_TYPES);

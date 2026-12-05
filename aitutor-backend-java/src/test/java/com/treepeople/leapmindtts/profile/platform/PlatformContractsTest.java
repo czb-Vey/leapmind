@@ -64,6 +64,7 @@ class PlatformContractsTest {
         LearningEventCommand command = payload(new LearningEventPayload.AnswerQuestion(true, 2, 10, 0, "concept_unclear"));
         ProfileEngineRequest request = new ProfileEngineRequest("1.0", REQUEST_ID, 7L, ProfileEngineRequest.Mode.INCREMENTAL, 3L, 0L, 1L, List.of(new ProfileEngineEvent(1L, command)));
         String wire = new String(new StrictProfileEngineJsonCodec().writeRequest(request), StandardCharsets.UTF_8);
+        assertEquals(command.occurredAt().toString(), new com.fasterxml.jackson.databind.ObjectMapper().readTree(wire).path("events").get(0).path("occurredAt").textValue());
         assertAll(() -> assertTrue(wire.contains("\"eventId\":\"evt-1\"")), () -> assertTrue(wire.contains("\"kpId\":9")),
                 () -> assertTrue(wire.contains("\"data\":{\"isCorrect\":true,\"difficulty\":2,\"timeSpentSec\":10,\"hintCount\":0,\"confusionTag\":\"concept_unclear\"}")),
                 () -> assertFalse(wire.contains("subjectUserId")));

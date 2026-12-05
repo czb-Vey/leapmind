@@ -26,6 +26,7 @@ from .api.lesson_prep_api import router as lesson_prep_router
 from .api.internal_ai import router as internal_ai_router
 from .api.weak_points_api import router as weak_points_router
 from .m6.router import router as m6_router
+from .adaptive_practice.router import router as adaptive_router
 
 # LeapMind AI service routes
 from .leapmind.api.ocr_process import router as leapmind_ocr_router
@@ -131,6 +132,7 @@ app.include_router(weak_points_router, tags=["Learning Analysis"])
 app.include_router(web_router, prefix="", tags=["Web Interface"])
 app.include_router(lesson_prep_router)
 app.include_router(internal_ai_router)
+app.include_router(adaptive_router)
 app.include_router(m6_router, prefix="", tags=["M6 复习与画像"])
 
 # LeapMind AI service routes
