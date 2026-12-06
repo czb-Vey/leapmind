@@ -110,7 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           cd aitutor-backend-java
-          mvn -B -DskipTests package
+          mvn -B -Dmaven.test.skip=true package
           JAR=$(ls -t target/*.jar | grep -v sources | head -1)
           test -f "$JAR"
           echo "构建产物：$JAR"

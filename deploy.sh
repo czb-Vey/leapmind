@@ -80,9 +80,9 @@ deploy_frontend() {
 }
 
 deploy_java() {
-  log "构建 Java 后端（mvn clean package -DskipTests）"
+  log "构建 Java 后端（mvn clean package，跳过测试编译）"
   cd "$ROOT/aitutor-backend-java"
-  mvn clean package -DskipTests -q
+  mvn clean package -Dmaven.test.skip=true -q
   local jar
   jar="$(ls -t target/*.jar 2>/dev/null | grep -v sources | head -1 || true)"
   require_file "${jar:-}"
