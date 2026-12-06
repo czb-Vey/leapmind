@@ -840,10 +840,13 @@ async def web_create_project(
         # Update project status to in_progress
         await ppt_service.project_manager.update_project_status(project.project_id, "in_progress")
 
-        # Redirect directly to TODO page without showing redirect page
+        # Route the user through the template selection page first so the
+        # generated slides can use a style other than the single default
+        # template. The selection page redirects to the TODO page afterwards
+        # (both after picking a template and via "use default template").
         from fastapi.responses import RedirectResponse
         return RedirectResponse(
-            url=f"/projects/{project.project_id}/todo",
+            url=f"/projects/{project.project_id}/template-selection",
             status_code=302
         )
 

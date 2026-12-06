@@ -72,24 +72,23 @@ async def validation_exception_handler(request, exc):
 async def startup_event():
     """Initialize database on startup"""
     try:
-        # Check if database file exists before initialization
-        import os
-        db_file_path = "landppt.db"  # 默认数据库文件路径
-        db_exists = os.path.exists(db_file_path)
-
         logger.info("Initializing database...")
         await init_db()
         logger.info("Database initialized successfully")
         m6_init_tables()
         logger.info("M6 tables initialized successfully")
 
-        # Only import templates if database file didn't exist before (first time setup)
-        if not db_exists:
-            logger.info("First time setup detected - importing templates from examples...")
-            template_ids = await ensure_default_templates_exist_first_time()
+        # Always ensure example templates are imported.
+        # The import is idempotent: templates that already exist (by name) are
+        # skipped, so this is safe to run on every startup. Previously the import
+        # only ran when the database file was first created, which left existing
+        # deployments with only the single fallback default template and no way
+        # to pick among the bundled template styles.
+        template_ids = await ensure_default_templates_exist_first_time()
+        if template_ids:
             logger.info(f"Template initialization completed. {len(template_ids)} templates available.")
         else:
-            logger.info("Database already exists - skipping template import")
+            logger.warning("No templates available after initialization")
 
     except Exception as e:
         logger.error(f"Failed to initialize application: {e}")
