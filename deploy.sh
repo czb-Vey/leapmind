@@ -95,13 +95,14 @@ deploy_java() {
 
   log "重启 java 并等待就绪"
   remote "docker restart leapmind-java >/dev/null"
-  local i code
+  local i status
   for i in $(seq 1 40); do
     sleep 5
-    code=$(remote "curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8899/api/auth/check" 2>/dev/null || true)
-    case "$code" in
-      200|401|405) ok "Java 已就绪（第 $((i*5)) 秒，HTTP $code）"; return 0 ;;
-    esac
+    # 用容器健康状态判断：维护模式下 nginx 返回 503，不能通过站点探测
+    status=$(remote "docker inspect -f '{{.State.Health.Status}}' leapmind-java" 2>/dev/null || true)
+    if [ "$status" = "healthy" ]; then
+      ok "Java 已就绪（第 $((i*5)) 秒）"; return 0
+    fi
   done
   die "Java 启动超时，请执行：ssh $HOST 'docker logs leapmind-java --since 10m | tail -50'"
 }

@@ -11,6 +11,11 @@ on:
       - 'aitutor-backend-python/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
+    inputs:
+      force_all:
+        description: '强制部署全部模块'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-production
@@ -25,23 +30,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          # 需要完整历史：变更检测要对比推送前的提交，而不是只看最后一个提交
+          fetch-depth: 0
 
       - name: Detect changed modules
         id: changes
         shell: bash
         run: |
-          BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            BASE="$(git rev-parse HEAD^ 2>/dev/null || echo '')"
+          if [ "${{ inputs.force_all }}" = "true" ]; then
+            echo "强制部署全部模块"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "java=true" >> "$GITHUB_OUTPUT"
+            echo "python=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE="$(git rev-parse HEAD~1 2>/dev/null || echo '')"
+          fi
+
           if [ -z "$BASE" ]; then
             FILES="aitutor-frontend/ aitutor-backend-java/ aitutor-backend-python/"
           else
+            echo "对比范围：$BASE..HEAD"
             FILES="$(git diff --name-only "$BASE" HEAD || true)"
           fi
           echo "变更文件："
-          echo "$FILES" | head -50
+          echo "$FILES" | head -60
           if echo "$FILES" | grep -q '^aitutor-frontend/'; then echo "frontend=true" >> "$GITHUB_OUTPUT"; else echo "frontend=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$FILES" | grep -q '^aitutor-backend-java/'; then echo "java=true" >> "$GITHUB_OUTPUT"; else echo "java=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$FILES" | grep -q '^aitutor-backend-python/'; then echo "python=true" >> "$GITHUB_OUTPUT"; else echo "python=false" >> "$GITHUB_OUTPUT"; fi
@@ -123,10 +140,10 @@ jobs:
 
           echo "等待 Java 就绪…"
           for i in $(seq 1 48); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 \
-              -X POST "http://${{ secrets.SSH_HOST }}:8899/api/auth/dev-login" \
-              -H 'Content-Type: application/json' -d '{}' || true)
-            if [ "$code" = "200" ]; then echo "Java 就绪（$((i*5))s）"; exit 0; fi
+            # 维护模式下站点返回 503，直接看容器健康状态
+            status=$(ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+              'docker inspect -f "{{.State.Health.Status}}" leapmind-java' 2>/dev/null || true)
+            if [ "$status" = "healthy" ]; then echo "Java 就绪（$((i*5))s）"; exit 0; fi
             if [ "$i" = "48" ]; then echo "Java 启动超时"; exit 1; fi
             sleep 5
           done
