@@ -1,0 +1,35 @@
+{
+  "scope": "Vite, authenticated Java, MySQL, landppt.main:app",
+  "first": "QUESTION_BANK",
+  "next": "RAG_GENERATED",
+  "answered": 1,
+  "foreignSessionHttp": 404,
+  "repeatNextSubmitComplete": "PASS",
+  "restore": "PASS",
+  "emptyScope": "PASS",
+  "ordinaryEmptyScope": "PASS",
+  "invalidDifficultyBoundsHttp": 409,
+  "elapsedSeconds": 1.01,
+  "nextTrace": [
+    {
+      "node": "plan",
+      "difficulty": "BASIC"
+    },
+    {
+      "node": "search_and_diversify",
+      "count": 0,
+      "mode": "VECTOR"
+    },
+    {
+      "node": "retrieve",
+      "count": 1,
+      "mode": "VECTOR",
+      "indexVersion": "3f50120982cd41bf16155c7100472b6c8ddcdca798938fe832aea1872e307869"
+    },
+    {
+      "node": "generate_validate",
+      "status": "PASS",
+      "attempt": 1
+    }
+  ]
+}

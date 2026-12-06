@@ -1,0 +1,38 @@
+{
+  "generation": "RAG_GENERATED",
+  "elapsedSeconds": 1.219,
+  "sourceIds": [
+    "question:1"
+  ],
+  "template": "RECOVER_COEFFICIENT",
+  "privateAnswerRecords": 1,
+  "privateMistakes": 1,
+  "answerEvents": 2,
+  "submittedCorrect": false,
+  "points": 0,
+  "difficultyAfterTwoWrong": "BASIC",
+  "ownerRedoPoints": 5,
+  "foreignDetailHttp": 400,
+  "trace": [
+    {
+      "node": "plan",
+      "difficulty": "ADVANCED"
+    },
+    {
+      "node": "search_and_diversify",
+      "count": 0,
+      "mode": "VECTOR"
+    },
+    {
+      "node": "retrieve",
+      "count": 1,
+      "mode": "VECTOR",
+      "indexVersion": "3f50120982cd41bf16155c7100472b6c8ddcdca798938fe832aea1872e307869"
+    },
+    {
+      "node": "generate_validate",
+      "status": "PASS",
+      "attempt": 1
+    }
+  ]
+}

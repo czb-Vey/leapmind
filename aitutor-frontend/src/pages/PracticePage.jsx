@@ -31,6 +31,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import QuestionCard from "../components/practice/QuestionCard";
+import AdaptivePractice from "../components/practice/AdaptivePractice";
 import ProgressBar from "../components/practice/ProgressBar";
 import Timer from "../components/practice/Timer";
 import QuestionNav from "../components/practice/QuestionNav";
@@ -56,7 +57,21 @@ import {
 const SESSION_KEY = "m1_practice_session";
 const QUICK_COUNTS = [5, 10, 15, 20];
 
-export default function PracticePage({ onBack, onViewStatistics, onResetPracticeParams, embedded = false, mode = "FREE_PRACTICE", lessonId = "", initialParams = {} }) {
+export default function PracticePage(props) {
+  const user = getUserInfo();
+  const userId = Number(user?.id ?? user?.userId ?? 0);
+  const [adaptive, setAdaptive] = useState(() => !!localStorage.getItem(`m1_adaptive_session:${userId}`));
+  if (props.mode === "MISTAKE_REDO" || props.mode === "AFTER_CLASS") return <OrdinaryPracticePage {...props}/>;
+  return <>
+    <div className="flex gap-2 px-4 py-3" role="group" aria-label="练习模式">
+      <button className="rounded-lg border px-4 py-2" aria-pressed={!adaptive} onClick={() => setAdaptive(false)}>普通练习</button>
+      <button className="rounded-lg border px-4 py-2" aria-pressed={adaptive} onClick={() => setAdaptive(true)}>AI 智能练习</button>
+    </div>
+    {adaptive ? <AdaptivePractice key={userId} userId={userId}/> : <OrdinaryPracticePage {...props}/>}
+  </>;
+}
+
+function OrdinaryPracticePage({ onBack, onViewStatistics, onResetPracticeParams, embedded = false, mode = "FREE_PRACTICE", lessonId = "", initialParams = {} }) {
   // --- ChatPanel 状态 ---
   const [chatPanelOpen, setChatPanelOpen] = useState(false);
   const userInfo = getUserInfo();
@@ -646,7 +661,10 @@ export default function PracticePage({ onBack, onViewStatistics, onResetPractice
 
         {/* 题目卡片 */}
         <QuestionCard
-          question={currentQuestion}
+          question={currentAnswer?.submitted && currentAnswer.result?.explanation && !currentQuestion.explanation
+            ? { ...currentQuestion, explanation: currentAnswer.result.explanation,
+              correctAnswer: currentAnswer.result.correctAnswer?.selected || currentQuestion.correctAnswer }
+            : currentQuestion}
           selectedAnswer={currentAnswer?.selectedAnswer}
           onSelectAnswer={handleSelectAnswer}
           isSubmitted={currentAnswer?.submitted}

@@ -1,0 +1,181 @@
+{
+  "scope": "工程标注，当前隔离库，BGE 向量和结构规则，两个固定种子重复观察五个目标；规则开发样本，非独立盲测",
+  "labels": 45,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "errors": [],
+  "runs": [
+    {
+      "seed": 11,
+      "point": "重要极限",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 1,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 1,
+        "pairs": 0,
+        "similar": 0,
+        "abilities": 1
+      }
+    },
+    {
+      "seed": 11,
+      "point": "时间复杂度",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 1,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 1,
+        "pairs": 0,
+        "similar": 0,
+        "abilities": 1
+      }
+    },
+    {
+      "seed": 11,
+      "point": "特征值",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      }
+    },
+    {
+      "seed": 11,
+      "point": "介词搭配",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 0
+      },
+      "adaptive": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 0
+      }
+    },
+    {
+      "seed": 11,
+      "point": "推理判断",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      }
+    },
+    {
+      "seed": 29,
+      "point": "重要极限",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 1,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 1,
+        "pairs": 0,
+        "similar": 0,
+        "abilities": 1
+      }
+    },
+    {
+      "seed": 29,
+      "point": "时间复杂度",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 1,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 1,
+        "pairs": 0,
+        "similar": 0,
+        "abilities": 1
+      }
+    },
+    {
+      "seed": 29,
+      "point": "特征值",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      }
+    },
+    {
+      "seed": 29,
+      "point": "介词搭配",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 0
+      },
+      "adaptive": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 0
+      }
+    },
+    {
+      "seed": 29,
+      "point": "推理判断",
+      "baseline": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      },
+      "adaptive": {
+        "count": 2,
+        "pairs": 1,
+        "similar": 0,
+        "abilities": 1
+      }
+    }
+  ],
+  "baseline": {
+    "similar": 4,
+    "pairs": 10,
+    "rate": 0.4
+  },
+  "adaptive": {
+    "similar": 0,
+    "pairs": 6,
+    "rate": 0.0
+  },
+  "mode": "VECTOR"
+}

@@ -14,6 +14,8 @@ public class PracticeQuestion {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
     private String subject;
+    @TableField("owner_user_id")
+    private Long ownerUserId;
     @TableField("grade_level")
     private String gradeLevel;
     @TableField("question_type")

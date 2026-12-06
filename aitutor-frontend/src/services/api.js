@@ -76,8 +76,6 @@ export async function request(endpoint, options = {}) {
     console.log('API 请求:', {
       url,
       method: config.method || 'GET',
-      headers: config.headers,
-      body: config.body,
     });
   }
 

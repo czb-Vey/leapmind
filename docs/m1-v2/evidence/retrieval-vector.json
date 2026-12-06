@@ -1,0 +1,160 @@
+{
+  "labelOrigin": "Engineer-defined relevance labels; not independent human evaluation",
+  "dataset": "Repository SQL seeds V10/V11/V14; not production data",
+  "count": 75,
+  "indexVersion": "0c6bf10b9062f591317a6176534efe365e928c123c17e61690e8d12c6218c2d5",
+  "queryCount": 10,
+  "hitAt5": 1.0,
+  "results": [
+    {
+      "query": "计算 sin(x)/x 在零点的极限",
+      "subject": "数学",
+      "expected": "seed:V14:M1-BANK-20260809-MATH-01",
+      "returned": [
+        "seed:V10:2",
+        "seed:V14:M1-BANK-20260809-MATH-01",
+        "seed:V14:M1-BANK-20260809-MATH-07",
+        "seed:V10:3",
+        "seed:V10:10"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 6602.348
+    },
+    {
+      "query": "乘积函数求导法则",
+      "subject": "数学",
+      "expected": "seed:V14:M1-BANK-20260809-MATH-02",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-MATH-02",
+        "seed:V11:1",
+        "seed:V10:1",
+        "seed:V14:M1-BANK-20260809-MATH-07",
+        "seed:V14:M1-BANK-20260809-MATH-08"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 5.321
+    },
+    {
+      "query": "不定积分与原函数",
+      "subject": "数学",
+      "expected": "seed:V14:M1-BANK-20260809-MATH-03",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-MATH-03",
+        "seed:V14:M1-BANK-20260809-MATH-08",
+        "seed:V14:M1-BANK-20260809-MATH-02",
+        "seed:V14:M1-BANK-20260809-MATH-07",
+        "seed:V14:M1-BANK-20260809-MATH-10"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 4.872
+    },
+    {
+      "query": "HTTP 资源未找到状态码",
+      "subject": "计算机",
+      "expected": "seed:V14:M1-BANK-20260809-COMPUTER-07",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-COMPUTER-07",
+        "seed:V14:M1-BANK-20260809-COMPUTER-12",
+        "seed:V14:M1-BANK-20260809-COMPUTER-02",
+        "seed:V11:3",
+        "seed:V10:6"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 4.671
+    },
+    {
+      "query": "数据库事务 ACID 原子性一致性",
+      "subject": "计算机",
+      "expected": "seed:V14:M1-BANK-20260809-COMPUTER-08",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-COMPUTER-08",
+        "seed:V14:M1-BANK-20260809-COMPUTER-03",
+        "seed:V14:M1-BANK-20260809-COMPUTER-02",
+        "seed:V14:M1-BANK-20260809-COMPUTER-07",
+        "seed:V14:M1-BANK-20260809-COMPUTER-05"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 5.009
+    },
+    {
+      "query": "Git 创建并切换分支",
+      "subject": "计算机",
+      "expected": "seed:V14:M1-BANK-20260809-COMPUTER-11",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-COMPUTER-11",
+        "seed:V14:M1-BANK-20260809-COMPUTER-08",
+        "seed:V14:M1-BANK-20260809-COMPUTER-05",
+        "seed:V11:3",
+        "seed:V14:M1-BANK-20260809-COMPUTER-06"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 4.383
+    },
+    {
+      "query": "牛顿第二定律与加速度",
+      "subject": "物理",
+      "expected": "seed:V14:M1-BANK-20260809-PHYSICS-01",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-PHYSICS-01",
+        "seed:V14:M1-BANK-20260809-PHYSICS-10",
+        "seed:V14:M1-BANK-20260809-PHYSICS-02",
+        "seed:V14:M1-BANK-20260809-PHYSICS-06",
+        "seed:V14:M1-BANK-20260809-PHYSICS-07"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 5.236
+    },
+    {
+      "query": "动能公式与质点速度",
+      "subject": "物理",
+      "expected": "seed:V14:M1-BANK-20260809-PHYSICS-02",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-PHYSICS-02",
+        "seed:V14:M1-BANK-20260809-PHYSICS-01",
+        "seed:V14:M1-BANK-20260809-PHYSICS-06",
+        "seed:V14:M1-BANK-20260809-PHYSICS-08",
+        "seed:V14:M1-BANK-20260809-PHYSICS-07"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 4.877
+    },
+    {
+      "query": "中性溶液的 pH",
+      "subject": "化学",
+      "expected": "seed:V14:M1-BANK-20260809-CHEMISTRY-03",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-03",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-08",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-06",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-07",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-11"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 4.429
+    },
+    {
+      "query": "催化剂与活化能",
+      "subject": "化学",
+      "expected": "seed:V14:M1-BANK-20260809-CHEMISTRY-05",
+      "returned": [
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-05",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-09",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-04",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-11",
+        "seed:V14:M1-BANK-20260809-CHEMISTRY-10"
+      ],
+      "hit": true,
+      "mode": "VECTOR",
+      "elapsedMs": 4.967
+    }
+  ]
+}
